@@ -1,0 +1,31 @@
+{
+  "name": "zhiyue-reader",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "homepage": "https://github.com/dxsun97/zhiyue",
+  "description": "知乎阅读增强，自定义内容过滤与页面净化。支持屏蔽用户和关键词、按互动数筛选内容、直达问题、一键收起、原图加载及外链直达。",
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "format": "prettier --no-editorconfig --write .",
+    "format:check": "prettier --no-editorconfig --check .",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && node build.js",
+    "dev": "node build.js --watch",
+    "test": "npm run build && node --check dist/zhiyue.user.js && node --test"
+  },
+  "dependencies": {
+    "lucide": "^1.96.0"
+  },
+  "devDependencies": {
+    "@types/dom-navigation": "^1.0.7",
+    "@types/tampermonkey": "^5.5.0",
+    "esbuild": "^0.25.12",
+    "jsdom": "^26.1.0",
+    "prettier": "3.10.3",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,161 @@
+/* 设置关闭后由浏览器恢复原有滚动规则，不覆盖知乎弹窗的内联样式。 */
+html:has(> body > [data-zy='settings']),
+body:has(> [data-zy='settings']) {
+    overflow: hidden !important;
+}
+[data-zy='settings'] {
+    color-scheme: light;
+}
+html[data-theme='dark'] [data-zy='settings'] {
+    color-scheme: dark;
+}
+html[data-zy-search] :is(.SearchBar-input input, input[role='combobox'][aria-label='搜索'])::placeholder {
+    opacity: 0 !important;
+}
+[data-zy-hidden],
+[data-zy-composer],
+[data-zy-invitation='collapsed'],
+html[data-zy-search] .AutoComplete-group > [id*='-topSearch-'],
+html[data-zy-search] .SearchBar-label:not(.SearchBar-label--history) {
+    display: none !important;
+}
+/* .SearchBar 还可能包含提问入口，只隐藏搜索表单及窄屏下的独立按钮。 */
+html[data-zy-hide-search-entry] .SearchBar-tool,
+html[data-zy-hide-search-entry]
+    :is(header, .AppHeader, [role='banner'])
+    :is(.SearchBar-input, .SearchBar-searchButton, button[aria-label='搜索'], a[href='/search']) {
+    display: none !important;
+}
+/* 仅隐藏侧栏内容，保留知乎原有的栏宽和正文位置；回答操作栏也使用 Sticky，不能按类名统一隐藏。 */
+html[data-zy-hide-left] :is(div, section):has(a[href$="/column-square"]):has(a[href$="/ring-feeds"]):not(:has(main, header, [data-parallel-route-pane], .Topstory-mainColumn, .Question-mainColumn, .SearchMain, .Profile-mainColumn, [aria-label="侧栏锚点"])),
+html[data-zy-hide-left] :is(nav, aside, .Sticky, [role="navigation"]):has(a[href$="/column-square"]):has(a[href$="/ring-feeds"]),
+/* 右栏有两种结构：独立列容器，或锚点后并列的多个栏目。不能以某张卡片是否加载为前提。 */
+html[data-zy-hide-right] :is(.GlobalSideBar, .Topstory-sideBar, .Question-sideColumn, .Search-sideColumn, .Profile-sideColumn, [aria-label="侧栏锚点"]),
+html[data-zy-hide-right] :is(main, [data-parallel-route-pane], .Topstory-mainColumn, .Question-mainColumn)
+    ~ :is(div, section, aside):has([aria-label="侧栏锚点"], [aria-label="创作中心卡片"]):not(:has(.CornerButtons, .CornerButtonsGroup)),
+html[data-zy-hide-right] :is(div, section, aside, .Sticky):has(> [aria-label="侧栏锚点"], > [aria-label="创作中心卡片"]):not(:has(main, [data-parallel-route-pane], .Topstory-mainColumn, .Question-mainColumn, .CornerButtons, .CornerButtonsGroup)),
+html[data-zy-hide-right] [aria-label="侧栏锚点"] ~ :is(div, section, aside, article, footer, iframe):not(.CornerButtons, .CornerButtonsGroup, .CornerAnimayedFlex, [data-zy], [role="dialog"], [data-parallel-route-pane]):not(:has(main, .CornerButtons, .CornerButtonsGroup, .Topstory-mainColumn, .Question-mainColumn)),
+html[data-zy-hide-right] [aria-label="侧栏锚点"] ~ :is(div, section, aside, article, footer, iframe):not(.CornerButtons, .CornerButtonsGroup, .CornerAnimayedFlex, [data-zy], [role="dialog"], [data-parallel-route-pane]):not(:has(main, .CornerButtons, .CornerButtonsGroup, .Topstory-mainColumn, .Question-mainColumn)) * {
+    visibility: hidden !important;
+}
+/* 让标签参与标题本身的换行，分别对齐首行和末行。 */
+:is(.ContentItem-title, .HotItem-title, .SearchTopicHeader-Title):is([data-zy-type], :has(> [data-zy='jump'])) {
+    --zy-blue: var(--zhc-color-primary, #1772f6);
+    display: block;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* 标题末尾存在空白时，优先调整末行断点，并给标签右侧留出内边距。 */
+:is(.ContentItem-title, .HotItem-title, .SearchTopicHeader-Title):has(> [data-zy='jump']) {
+    text-wrap: pretty;
+    box-sizing: border-box;
+    padding-inline-end: 6px;
+}
+/* 部分卡片的链接或外层容器是块级元素，会把相邻标签挤到独立一行。 */
+:is(.ContentItem-title, .HotItem-title, .SearchTopicHeader-Title):is([data-zy-type], :has(> [data-zy='jump']))
+    :is(a[href], span, div):not([data-zy], [hidden]) {
+    display: inline;
+    white-space: normal;
+}
+[data-zy-type]::before,
+:is(.ContentItem-title, .HotItem-title, .SearchTopicHeader-Title) > a[data-zy='jump'] {
+    display: inline;
+    vertical-align: middle;
+    /* middle 以西文 x 高度为准，中文小字号标签需要略微上移。 */
+    position: relative;
+    top: -0.125em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(23, 114, 246, 0.1);
+    color: var(--zy-blue, #1772f6);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 20px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+/* U+2060 禁止在标签与相邻标题文字之间断行，不写入原始链接文本。 */
+[data-zy-type]::before {
+    content: attr(data-zy-type) '\2060';
+    margin-inline-end: 6px;
+}
+:is(.ContentItem-title, .HotItem-title, .SearchTopicHeader-Title) > a[data-zy='jump'] {
+    margin-inline-start: 6px;
+}
+a[data-zy='jump']::before {
+    content: '\2060';
+}
+:is(.ContentItem-title, .HotItem-title, .SearchTopicHeader-Title) > a[data-zy='jump']:is(:hover, :focus-visible) {
+    background: rgba(23, 114, 246, 0.15);
+}
+html[data-theme='dark'] :is(.ContentItem-title, .HotItem-title, .SearchTopicHeader-Title) {
+    --zy-blue: #70aaff;
+}
+[data-zy='toggle'],
+[data-zy='mute'] {
+    font:
+        500 12px/1.8 system-ui,
+        sans-serif;
+    vertical-align: middle;
+    border: 0;
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: var(--GBL01, #1677be);
+    background: rgba(0, 132, 255, 0.1);
+    margin-inline: 6px 0;
+    white-space: nowrap;
+}
+[data-zy='time'],
+[data-zy='info'] {
+    display: block;
+    font:
+        400 12px/1.7 system-ui,
+        sans-serif;
+    opacity: 0.72;
+    margin-block: 4px;
+}
+/* 回答展开后使用知乎底部时间。没有 RichContent 的布局以原生时间栏或收起按钮为准。 */
+:is(.AnswerItem, .ContentItem):has(.RichContent:not(.is-collapsed)) [data-zy-answer-time],
+:is(.AnswerItem, .ContentItem):not(:has(.RichContent)):has(.ContentItem-time, button[data-zop-retract-question])
+    [data-zy-answer-time] {
+    display: none;
+}
+[data-zy='toggle'],
+[data-zy='mute'] {
+    cursor: pointer;
+}
+/* 仅在缺少常驻容器的旧布局中独立定位。 */
+:is(.CornerButtonsGroup, .CornerAnimayedFlex):not([data-zy]) > button[data-zy='collapse'] {
+    position: fixed !important;
+    z-index: 100;
+    /* 仅有动态回顶按钮时也为原生工具栏保留固定空间。 */
+    right: 20px;
+    bottom: 136px;
+    box-sizing: border-box !important;
+    width: var(--zy-corner-width, 40px) !important;
+    height: var(--zy-corner-height, 40px) !important;
+    margin: 0 !important;
+}
+/* 原生工具栏尚未加载样式类时，保留可操作的图标按钮。 */
+button[data-zy='collapse']:is(:not([class]), [class='']) {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    cursor: pointer;
+    background: var(--GBL11, Canvas);
+    color: var(--GBL03, CanvasText);
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 25%;
+}
+button[data-zy='collapse'] > svg {
+    pointer-events: none;
+    color: var(--zy-icon-color, var(--MapText02A, currentColor));
+    width: var(--zy-icon-width, 24px);
+    height: var(--zy-icon-height, 24px);
+    stroke: currentColor;
+    fill: none;
+}
